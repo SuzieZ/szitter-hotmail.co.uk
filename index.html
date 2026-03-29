@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Climbing Shoe Finder</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rock: #3d3530;
+      --chalk: #f5f0eb;
+      --crimson: #c0392b;
+      --hold-blue: #2980b9;
+      --rubber: #e67e22;
+      --green: #27ae60;
+      --light-bg: #faf8f5;
+      --card-bg: #ffffff;
+      --border: #ddd8d2;
+      --text: #2c2420;
+      --muted: #7a6e68;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--light-bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--rock);
+      color: var(--chalk);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header .logo {
+      font-size: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #bbb5ae;
+      margin-top: 0.15rem;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 2rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--crimson), var(--rubber));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Quiz card */
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 2rem 2.25rem;
+    }
+
+    .question-number {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--crimson);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 0.5rem;
+    }
+
+    .question-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .option-btn {
+      background: var(--chalk);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .option-btn:hover {
+      border-color: var(--crimson);
+      background: #fff5f4;
+    }
+
+    .option-btn.selected {
+      border-color: var(--crimson);
+      background: #fff0ee;
+      font-weight: 600;
+    }
+
+    .option-icon {
+      font-size: 1.3rem;
+      width: 1.6rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .option-label {
+      flex: 1;
+    }
+
+    .option-sublabel {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 0.1rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.75rem;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-back {
+      background: var(--chalk);
+      color: var(--muted);
+    }
+
+    .btn-back:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-next {
+      background: var(--crimson);
+      color: white;
+      margin-left: auto;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: #a93226;
+      transform: translateY(-1px);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-results {
+      background: var(--green);
+      color: white;
+      margin-left: auto;
+      padding: 0.7rem 2rem;
+    }
+
+    .btn-results:hover {
+      background: #219a52;
+      transform: translateY(-1px);
+    }
+
+    /* Results */
+    .results-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .results-header .trophy {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .results-header h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .results-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .shoe-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1rem;
+      border-left: 5px solid var(--crimson);
+      transition: box-shadow 0.18s;
+    }
+
+    .shoe-card:nth-child(2) { border-left-color: var(--hold-blue); }
+    .shoe-card:nth-child(3) { border-left-color: var(--rubber); }
+
+    .shoe-card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .shoe-rank {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--crimson);
+      margin-bottom: 0.3rem;
+    }
+
+    .shoe-card:nth-child(2) .shoe-rank { color: var(--hold-blue); }
+    .shoe-card:nth-child(3) .shoe-rank { color: var(--rubber); }
+
+    .shoe-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 0.15rem;
+    }
+
+    .shoe-brand {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .shoe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tag {
+      background: var(--chalk);
+      border-radius: 99px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--rock);
+    }
+
+    .shoe-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .score-bar-wrap {
+      margin-top: 0.85rem;
+    }
+
+    .score-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .score-bar-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s ease 0.2s;
+    }
+
+    .shoe-card:nth-child(1) .score-bar-fill { background: var(--crimson); }
+    .shoe-card:nth-child(2) .score-bar-fill { background: var(--hold-blue); }
+    .shoe-card:nth-child(3) .score-bar-fill { background: var(--rubber); }
+
+    .btn-restart {
+      display: block;
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--chalk);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      margin-top: 1.5rem;
+      transition: all 0.18s;
+    }
+
+    .btn-restart:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: #fff0ee;
+    }
+
+    /* Intro screen */
+    .intro-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 2.5rem 2.25rem;
+      text-align: center;
+    }
+
+    .intro-card .icon { font-size: 3.5rem; margin-bottom: 1rem; }
+
+    .intro-card h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .intro-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .intro-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .intro-feature {
+      background: var(--chalk);
+      border-radius: 10px;
+      padding: 0.85rem 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .intro-feature .f-icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+
+    .btn-start {
+      background: var(--crimson);
+      color: white;
+      padding: 0.9rem 2.5rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-start:hover {
+      background: #a93226;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(192,57,43,0.3);
+    }
+
+    @media (max-width: 500px) {
+      .intro-features { grid-template-columns: 1fr; }
+      .quiz-card, .intro-card { padding: 1.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧗</div>
+  <div>
+    <h1>Climbing Shoe Finder</h1>
+    <p>Find your perfect fit in under 2 minutes</p>
+  </div>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+// ─── Shoe database ────────────────────────────────────────────────────────────
+const SHOES = [
+  {
+    id: "scarpa-origin",
+    name: "Origin",
+    brand: "Scarpa",
+    tags: ["Beginner", "Gym", "All-day comfort", "Flat last"],
+    desc: "A flat, comfortable slipper ideal for beginner to intermediate climbers spending long sessions at the gym. Generous toe box suits wide feet and all-day wear.",
+    scores: { level: { beginner: 3, intermediate: 2, advanced: 0, elite: 0 }, fitType: { standard: 3, wide: 3, narrow: 1 }, aggression: { flat: 3, moderate: 1, aggressive: 0 }, terrain: { gym: 3, sport: 1, trad: 2, boulder: 1, crack: 3 }, sensitivity: { comfort: 3, balanced: 2, performance: 0 } }
+  },
+  {
+    id: "la-sportiva-tarantulace",
+    name: "Tarantulace",
+    brand: "La Sportiva",
+    tags: ["Beginner", "Versatile", "Lace-up", "Wide toe box"],
+    desc: "One of the most popular beginner shoes ever made. Comfortable lace-up closure, great for learning footwork across gym and outdoor single-pitch routes.",
+    scores: { level: { beginner: 3, intermediate: 2, advanced: 0, elite: 0 }, fitType: { standard: 3, wide: 2, narrow: 1 }, aggression: { flat: 3, moderate: 1, aggressive: 0 }, terrain: { gym: 3, sport: 2, trad: 2, boulder: 1, crack: 2 }, sensitivity: { comfort: 3, balanced: 2, performance: 0 } }
+  },
+  {
+    id: "evolv-defy",
+    name: "Defy",
+    brand: "Evolv",
+    tags: ["Beginner", "Budget-friendly", "Comfort", "Velcro"],
+    desc: "An affordable velcro shoe perfect for beginners. Relaxed fit makes it easy to wear all day, and the synthetic upper doesn't stretch, keeping sizing consistent.",
+    scores: { level: { beginner: 3, intermediate: 1, advanced: 0, elite: 0 }, fitType: { standard: 2, wide: 3, narrow: 0 }, aggression: { flat: 3, moderate: 0, aggressive: 0 }, terrain: { gym: 3, sport: 1, trad: 1, boulder: 1, crack: 1 }, sensitivity: { comfort: 3, balanced: 1, performance: 0 } }
+  },
+  {
+    id: "five-ten-anasazi-lb",
+    name: "Anasazi LB",
+    brand: "Five Ten",
+    tags: ["Intermediate", "Trad", "Crack climbing", "Lace-up"],
+    desc: "A stiffer lace-up ideal for crack climbing and traditional routes. The flatter profile and high-friction Stealth C4 rubber make it a trad climber's staple.",
+    scores: { level: { beginner: 1, intermediate: 3, advanced: 2, elite: 1 }, fitType: { standard: 3, wide: 2, narrow: 2 }, aggression: { flat: 3, moderate: 2, aggressive: 0 }, terrain: { gym: 1, sport: 2, trad: 3, boulder: 1, crack: 3 }, sensitivity: { comfort: 2, balanced: 3, performance: 1 } }
+  },
+  {
+    id: "scarpa-vapor-v",
+    name: "Vapor V",
+    brand: "Scarpa",
+    tags: ["Intermediate", "Versatile", "Velcro", "Edging"],
+    desc: "A top intermediate all-rounder. The moderate downturn and precise edging make it great for sport climbing, slabs, and gym performance without sacrificing comfort.",
+    scores: { level: { beginner: 0, intermediate: 3, advanced: 2, elite: 1 }, fitType: { standard: 3, wide: 2, narrow: 2 }, aggression: { flat: 1, moderate: 3, aggressive: 1 }, terrain: { gym: 2, sport: 3, trad: 2, boulder: 2, crack: 1 }, sensitivity: { comfort: 1, balanced: 3, performance: 2 } }
+  },
+  {
+    id: "la-sportiva-tc-pro",
+    name: "TC Pro",
+    brand: "La Sportiva",
+    tags: ["Intermediate-Advanced", "Trad", "Crack", "Alex Honnold approved"],
+    desc: "The gold standard for traditional and crack climbing. Stiff, supportive, and precise — beloved by trad climbers and big-wall enthusiasts the world over.",
+    scores: { level: { beginner: 0, intermediate: 2, advanced: 3, elite: 2 }, fitType: { standard: 3, wide: 1, narrow: 2 }, aggression: { flat: 2, moderate: 3, aggressive: 0 }, terrain: { gym: 0, sport: 1, trad: 3, boulder: 0, crack: 3 }, sensitivity: { comfort: 1, balanced: 3, performance: 2 } }
+  },
+  {
+    id: "five-ten-hiangle",
+    name: "Hiangle",
+    brand: "Five Ten",
+    tags: ["Advanced", "Bouldering", "Sport", "Aggressive"],
+    desc: "A highly downturned shoe optimised for steep overhanging terrain. The extreme toe hook rubber and Stealth HF outsole make it deadly on pockets and roofs.",
+    scores: { level: { beginner: 0, intermediate: 1, advanced: 3, elite: 3 }, fitType: { standard: 2, wide: 0, narrow: 3 }, aggression: { flat: 0, moderate: 1, aggressive: 3 }, terrain: { gym: 2, sport: 2, trad: 0, boulder: 3, crack: 0 }, sensitivity: { comfort: 0, balanced: 1, performance: 3 } }
+  },
+  {
+    id: "la-sportiva-solution",
+    name: "Solution",
+    brand: "La Sportiva",
+    tags: ["Advanced", "Bouldering", "Overhangs", "Velcro"],
+    desc: "A legendary competition-inspired shoe. Severe downturn, P3 system for lasting performance, and exceptional heel hook rubber. Built for hard bouldering and overhanging sport.",
+    scores: { level: { beginner: 0, intermediate: 0, advanced: 3, elite: 3 }, fitType: { standard: 1, wide: 0, narrow: 3 }, aggression: { flat: 0, moderate: 0, aggressive: 3 }, terrain: { gym: 2, sport: 2, trad: 0, boulder: 3, crack: 0 }, sensitivity: { comfort: 0, balanced: 0, performance: 3 } }
+  },
+  {
+    id: "scarpa-drago",
+    name: "Drago",
+    brand: "Scarpa",
+    tags: ["Elite", "Bouldering", "Slab", "Precision"],
+    desc: "Designed for the world's most technical routes. The unlined leather upper molds perfectly to your foot over time, giving extreme sensitivity on slabs and crimps alike.",
+    scores: { level: { beginner: 0, intermediate: 0, advanced: 2, elite: 3 }, fitType: { standard: 0, wide: 0, narrow: 3 }, aggression: { flat: 0, moderate: 1, aggressive: 3 }, terrain: { gym: 1, sport: 2, trad: 0, boulder: 3, crack: 0 }, sensitivity: { comfort: 0, balanced: 0, performance: 3 } }
+  },
+  {
+    id: "mad-rock-drifter",
+    name: "Drifter",
+    brand: "Mad Rock",
+    tags: ["Budget", "Beginner-Intermediate", "Velcro", "Wide fit"],
+    desc: "An excellent budget option that doesn't cut corners. Versatile enough for gym and outdoor use with a wide toe box that's comfortable for extended sessions.",
+    scores: { level: { beginner: 3, intermediate: 2, advanced: 0, elite: 0 }, fitType: { standard: 2, wide: 3, narrow: 0 }, aggression: { flat: 3, moderate: 1, aggressive: 0 }, terrain: { gym: 3, sport: 2, trad: 1, boulder: 1, crack: 1 }, sensitivity: { comfort: 3, balanced: 2, performance: 0 } }
+  },
+  {
+    id: "evolv-shaman",
+    name: "Shaman",
+    brand: "Evolv",
+    tags: ["Advanced", "Bouldering", "Edging", "Heel hook"],
+    desc: "A precision edging shoe with a moderately downturned profile. Ideal for technical face climbing, long routes, and powerful bouldering where precise footwork matters.",
+    scores: { level: { beginner: 0, intermediate: 1, advanced: 3, elite: 2 }, fitType: { standard: 2, wide: 1, narrow: 2 }, aggression: { flat: 0, moderate: 2, aggressive: 3 }, terrain: { gym: 2, sport: 3, trad: 0, boulder: 3, crack: 0 }, sensitivity: { comfort: 0, balanced: 1, performance: 3 } }
+  },
+  {
+    id: "black-diamond-momentum",
+    name: "Momentum",
+    brand: "Black Diamond",
+    tags: ["Beginner", "Gym", "All-day", "Neutral"],
+    desc: "Designed with gyms in mind. Neutral flat profile, plush heel padding, and a wide fit make this one of the most comfortable beginner shoes available.",
+    scores: { level: { beginner: 3, intermediate: 2, advanced: 0, elite: 0 }, fitType: { standard: 2, wide: 3, narrow: 0 }, aggression: { flat: 3, moderate: 1, aggressive: 0 }, terrain: { gym: 3, sport: 1, trad: 1, boulder: 1, crack: 1 }, sensitivity: { comfort: 3, balanced: 2, performance: 0 } }
+  },
+  {
+    id: "five-ten-galileo",
+    name: "Galileo",
+    brand: "Five Ten",
+    tags: ["Intermediate", "Slab", "Precision", "Edging"],
+    desc: "Built for technical slab and face climbing. A slightly downturned toe, stiff midsole, and the legendary Stealth C4 rubber give exceptional precision on tiny footholds.",
+    scores: { level: { beginner: 0, intermediate: 3, advanced: 2, elite: 1 }, fitType: { standard: 2, wide: 1, narrow: 2 }, aggression: { flat: 1, moderate: 3, aggressive: 1 }, terrain: { gym: 2, sport: 3, trad: 2, boulder: 2, crack: 1 }, sensitivity: { comfort: 1, balanced: 3, performance: 2 } }
+  },
+  {
+    id: "tenaya-oasi",
+    name: "Oasi",
+    brand: "Tenaya",
+    tags: ["Intermediate-Advanced", "Wide", "All-rounder", "Velcro"],
+    desc: "Tenaya's most popular shoe, shaped for climbers with wider feet. Soft rubber and a moderate downturn give excellent smearing ability and versatility across terrain types.",
+    scores: { level: { beginner: 1, intermediate: 3, advanced: 2, elite: 1 }, fitType: { standard: 2, wide: 3, narrow: 0 }, aggression: { flat: 1, moderate: 3, aggressive: 1 }, terrain: { gym: 2, sport: 3, trad: 1, boulder: 2, crack: 1 }, sensitivity: { comfort: 1, balanced: 3, performance: 2 } }
+  },
+  {
+    id: "la-sportiva-katana",
+    name: "Katana Lace",
+    brand: "La Sportiva",
+    tags: ["Intermediate-Advanced", "All-rounder", "Edging", "Lace-up"],
+    desc: "A versatile performance shoe balancing precision edging and comfort. Slightly downturned with La Sportiva's FriXion RS rubber — excellent for long sport routes and gym sessions.",
+    scores: { level: { beginner: 0, intermediate: 2, advanced: 3, elite: 2 }, fitType: { standard: 3, wide: 1, narrow: 2 }, aggression: { flat: 0, moderate: 2, aggressive: 2 }, terrain: { gym: 2, sport: 3, trad: 1, boulder: 2, crack: 1 }, sensitivity: { comfort: 1, balanced: 2, performance: 3 } }
+  },
+];
+
+// ─── Questions ────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    id: "level",
+    text: "What's your climbing experience level?",
+    hint: "Be honest — wearing a shoe designed for your level makes a huge difference to comfort and progression.",
+    options: [
+      { value: "beginner",     icon: "🌱", label: "Beginner",     sub: "Less than 1 year, or just starting out" },
+      { value: "intermediate", icon: "🏔️", label: "Intermediate", sub: "1–3 years, climbing 5.10–5.11 / V2–V5" },
+      { value: "advanced",     icon: "🦅", label: "Advanced",     sub: "3–6 years, climbing 5.12–5.13 / V6–V9" },
+      { value: "elite",        icon: "⚡", label: "Elite",         sub: "6+ years, projecting 5.14+ / V10+" },
+    ]
+  },
+  {
+    id: "terrain",
+    text: "Where do you climb most often?",
+    hint: "Different terrain types demand very different shoe designs.",
+    options: [
+      { value: "gym",     icon: "🏟️", label: "Indoor gym",     sub: "Bouldering walls and lead routes" },
+      { value: "sport",   icon: "🪨", label: "Outdoor sport",   sub: "Bolted single or multi-pitch routes" },
+      { value: "trad",    icon: "⛰️", label: "Trad / multi-pitch", sub: "Placing gear, long routes, remote crags" },
+      { value: "boulder",  icon: "🪨", label: "Outdoor bouldering", sub: "Problems on natural rock, no ropes" },
+      { value: "crack",   icon: "🔩", label: "Crack climbing",  sub: "Jamming technique on splitter cracks" },
+    ]
+  },
+  {
+    id: "aggression",
+    text: "How aggressive (downturned) do you want the shoe?",
+    hint: "Aggression affects power on overhangs but also comfort. Beginners nearly always want flat.",
+    options: [
+      { value: "flat",       icon: "➡️", label: "Flat / neutral",   sub: "Comfortable, great for edging & slabs" },
+      { value: "moderate",   icon: "↘️", label: "Moderate downturn", sub: "Balanced for most climbing styles" },
+      { value: "aggressive", icon: "↙️", label: "Aggressive downturn", sub: "Maximum power on steep overhangs" },
+    ]
+  },
+  {
+    id: "fitType",
+    text: "How would you describe the shape of your foot?",
+    hint: "Shoe lasts vary widely — getting the right fit prevents pain and black toenails.",
+    options: [
+      { value: "wide",     icon: "👣", label: "Wide / square toes",  sub: "Toes roughly the same length, wide forefoot" },
+      { value: "standard", icon: "🦶", label: "Medium / standard",   sub: "Big toe slightly longer, average width" },
+      { value: "narrow",   icon: "🔻", label: "Narrow / tapered",    sub: "Big toe clearly longest, narrow forefoot" },
+    ]
+  },
+  {
+    id: "sensitivity",
+    text: "What matters more — comfort or feel?",
+    hint: "Thicker midsoles protect your feet; thinner soles give more feedback from the rock.",
+    options: [
+      { value: "comfort",     icon: "☁️", label: "Comfort first",     sub: "I want to climb all day without pain" },
+      { value: "balanced",    icon: "⚖️", label: "Balanced",           sub: "A bit of both" },
+      { value: "performance", icon: "🎯", label: "Maximum sensitivity", sub: "I want to feel every crystal under my toe" },
+    ]
+  },
+  {
+    id: "closure",
+    text: "Do you have a preferred closure system?",
+    hint: "Laces give the most customisable fit; velcro is quick in the gym; slippers are for experts.",
+    options: [
+      { value: "lace",    icon: "👟", label: "Lace-up",   sub: "Best fit, slower to put on" },
+      { value: "velcro",  icon: "🪝", label: "Velcro",    sub: "Quick on/off, great for the gym" },
+      { value: "slipper", icon: "🩴", label: "Slipper",   sub: "Minimal, sensitive, harder to fit" },
+      { value: "any",     icon: "🤷", label: "No preference", sub: "Recommend whatever suits me" },
+    ]
+  },
+];
+
+// closure tags for matching
+const CLOSURE_TAGS = {
+  lace:    ["Lace-up", "lace"],
+  velcro:  ["Velcro", "velcro"],
+  slipper: ["Slipper", "slipper"],
+};
+
+// ─── Scoring engine ───────────────────────────────────────────────────────────
+function scoreShoes(answers) {
+  return SHOES.map(shoe => {
+    let total = 0;
+    const dims = ["level", "terrain", "aggression", "fitType", "sensitivity"];
+    dims.forEach(dim => {
+      const val = answers[dim];
+      if (val && shoe.scores[dim] && shoe.scores[dim][val] !== undefined) {
+        total += shoe.scores[dim][val];
+      }
+    });
+
+    // Closure bonus (softer weight)
+    const closure = answers.closure;
+    if (closure && closure !== "any") {
+      const tags = CLOSURE_TAGS[closure] || [];
+      const hasTag = shoe.tags.some(t => tags.some(ct => t.toLowerCase().includes(ct.toLowerCase())));
+      if (hasTag) total += 1;
+    }
+
+    return { shoe, score: total };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3);
+}
+
+// ─── App state ────────────────────────────────────────────────────────────────
+let state = { screen: "intro", step: 0, answers: {} };
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "intro") {
+    app.innerHTML = renderIntro();
+  } else if (state.screen === "quiz") {
+    app.innerHTML = renderQuiz();
+  } else if (state.screen === "results") {
+    app.innerHTML = renderResults();
+    // Animate score bars
+    setTimeout(() => {
+      document.querySelectorAll(".score-bar-fill").forEach(el => {
+        el.style.width = el.dataset.width;
+      });
+    }, 50);
+  }
+  attachListeners();
+}
+
+// ─── Screens ──────────────────────────────────────────────────────────────────
+function renderIntro() {
+  return `
+  <div class="intro-card">
+    <div class="icon">🧗</div>
+    <h2>Find Your Perfect Climbing Shoe</h2>
+    <p>Answer 6 quick questions about your feet, experience, and climbing style.<br>We'll match you with the best shoes from top brands.</p>
+    <div class="intro-features">
+      <div class="intro-feature"><div class="f-icon">👣</div>Foot shape</div>
+      <div class="intro-feature"><div class="f-icon">🏔️</div>Skill level</div>
+      <div class="intro-feature"><div class="f-icon">🪨</div>Terrain type</div>
+    </div>
+    <button class="btn btn-start" id="startBtn">Start the Quiz &rarr;</button>
+  </div>`;
+}
+
+function renderQuiz() {
+  const q = QUESTIONS[state.step];
+  const selected = state.answers[q.id];
+  const pct = Math.round((state.step / QUESTIONS.length) * 100);
+  const isLast = state.step === QUESTIONS.length - 1;
+
+  return `
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Question ${state.step + 1} of ${QUESTIONS.length}</span>
+      <span>${pct}% complete</span>
+    </div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  </div>
+  <div class="quiz-card">
+    <div class="question-number">Question ${state.step + 1}</div>
+    <div class="question-text">${q.text}</div>
+    ${q.hint ? `<div class="question-hint">${q.hint}</div>` : ""}
+    <div class="options">
+      ${q.options.map(opt => `
+        <button class="option-btn${selected === opt.value ? " selected" : ""}"
+                data-q="${q.id}" data-v="${opt.value}">
+          <span class="option-icon">${opt.icon}</span>
+          <span class="option-label">
+            ${opt.label}
+            ${opt.sub ? `<span class="option-sublabel">${opt.sub}</span>` : ""}
+          </span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="nav-buttons">
+      ${state.step > 0 ? `<button class="btn btn-back" id="backBtn">&larr; Back</button>` : "<div></div>"}
+      ${isLast
+        ? `<button class="btn btn-results" id="nextBtn" ${!selected ? "disabled" : ""}>See My Shoes &rarr;</button>`
+        : `<button class="btn btn-next" id="nextBtn" ${!selected ? "disabled" : ""}>Next &rarr;</button>`}
+    </div>
+  </div>`;
+}
+
+function renderResults() {
+  const top = scoreShoes(state.answers);
+  const maxScore = top[0].score;
+  const ranks = ["#1 Best Match", "#2 Runner-up", "#3 Also Consider"];
+
+  return `
+  <div class="results-header">
+    <div class="trophy">🏆</div>
+    <h2>Your Shoe Recommendations</h2>
+    <p>Based on your answers, here are the best climbing shoes for you.</p>
+  </div>
+  ${top.map(({ shoe, score }, i) => {
+    const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+    return `
+    <div class="shoe-card">
+      <div class="shoe-rank">${ranks[i]}</div>
+      <div class="shoe-name">${shoe.name}</div>
+      <div class="shoe-brand">${shoe.brand}</div>
+      <div class="shoe-meta">
+        ${shoe.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+      </div>
+      <div class="shoe-desc">${shoe.desc}</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-label">
+          <span>Match score</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="width:0%" data-width="${pct}%"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join("")}
+  <button class="btn-restart" id="restartBtn">&#8635; Start over</button>`;
+}
+
+// ─── Event listeners ──────────────────────────────────────────────────────────
+function attachListeners() {
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) startBtn.addEventListener("click", () => {
+    state.screen = "quiz";
+    state.step = 0;
+    state.answers = {};
+    render();
+  });
+
+  const backBtn = document.getElementById("backBtn");
+  if (backBtn) backBtn.addEventListener("click", () => {
+    if (state.step > 0) { state.step--; render(); }
+  });
+
+  const nextBtn = document.getElementById("nextBtn");
+  if (nextBtn) nextBtn.addEventListener("click", () => {
+    const q = QUESTIONS[state.step];
+    if (!state.answers[q.id]) return;
+    if (state.step < QUESTIONS.length - 1) {
+      state.step++;
+      render();
+    } else {
+      state.screen = "results";
+      render();
+    }
+  });
+
+  const restartBtn = document.getElementById("restartBtn");
+  if (restartBtn) restartBtn.addEventListener("click", () => {
+    state = { screen: "intro", step: 0, answers: {} };
+    render();
+  });
+
+  document.querySelectorAll(".option-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.q;
+      const v = btn.dataset.v;
+      state.answers[q] = v;
+      render();
+    });
+  });
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
